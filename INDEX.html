@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Mapa Predial</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+  body { margin:0; }
+  #map { height:100vh; }
+</style>
+</head>
+
+<body>
+
+<div id="map"></div>
+
+<script>
+
+// Crear mapa centrado en Mérida (ajústalo si quieres)
+var map = L.map('map').setView([20.97, -89.62], 14);
+
+// Mapa base gratuito
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap'
+}).addTo(map);
+
+// Cargar tu GeoJSON
+fetch("predios.geojson")
+.then(response => response.json())
+.then(data => {
+
+    L.geoJSON(data, {
+
+        style: function(feature) {
+            if (feature.properties.estatus === "LIBERADO") {
+                return { color: "green", weight: 2 };
+            } else {
+                return { color: "red", weight: 2 };
+            }
+        },
+
+        onEachFeature: function (feature, layer) {
+            layer.bindPopup(
+                "<b>Estatus:</b> " + feature.properties.estatus
+            );
+        }
+
+    }).addTo(map);
+
+});
+
+</script>
+
+</body>
+</html>
